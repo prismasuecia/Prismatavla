@@ -17,5 +17,14 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script type="module">
+      if (import.meta.env.PROD && window.location.hostname === 'tavla.prismautbildning.se') {
+        const beacon = document.createElement('script')
+        beacon.type = 'module'
+        beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js'
+        beacon.setAttribute('data-cf-beacon', JSON.stringify({ token: '6ab2deee8c9c4755ae753b97c21d7b2e' }))
+        document.body.appendChild(beacon)
+      }
+    </script>
   </body>
 </html>
