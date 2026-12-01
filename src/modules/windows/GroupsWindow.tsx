@@ -303,7 +303,7 @@ export function GroupsWindow() {
 
 
   const stepOrder = ['names', 'setup', 'results'] as const
-  const stepLabels: Record<string, string> = { names: 'Namn', setup: 'Strategi', results: 'Resultat' }
+  const stepLabels: Record<string, string> = { names: 'Namn', setup: 'Gruppstorlek', results: 'Resultat' }
 
   return (
     <div className="groups-editorial" style={{ display:'flex', flexDirection:'column', height:'100%', fontFamily:'var(--font-sans)', overflow:'hidden' }}>
@@ -330,14 +330,14 @@ export function GroupsWindow() {
       </div>
 
       {/* Innehåll */}
-      <div style={{ flex:1, overflow:'auto', padding:'20px 24px' }}>
+      <div style={{ flex:1, minHeight:0, overflow:'auto', padding:'20px 24px' }}>
 
         {/* STEG: Namn */}
         {activeStep === 'names' && (
           <div style={{ display:'flex', flexDirection:'column', gap:16, maxWidth:480 }}>
             <div>
-              <div style={{ fontSize:10, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', color:'var(--text-tertiary)', marginBottom:8 }}>Deltagare</div>
-              <textarea value={namesInput} onChange={e => setNamesInput(e.target.value)}
+              <label htmlFor="group-participants" style={{ display:'block', fontSize:16, color:'var(--text-primary)', marginBottom:8 }}>Vilka elever ska vara med?</label>
+              <textarea id="group-participants" value={namesInput} onChange={e => setNamesInput(e.target.value)}
                 placeholder="Klistra in namn, ett per rad…" rows={8}
                 style={{ width:'100%', padding:'10px 12px', borderRadius:10, border:'1.5px solid var(--border-medium)', background:'var(--surface-secondary)', fontSize:13, color:'var(--text-primary)', fontFamily:'var(--font-sans)', resize:'vertical', outline:'none', boxSizing:'border-box', lineHeight:1.7, display:'block' }} />
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginTop:8 }}>
@@ -348,8 +348,8 @@ export function GroupsWindow() {
                 </button>
               </div>
             </div>
-            <div style={{ borderTop:'1px solid var(--border-subtle)', paddingTop:16 }}>
-              <div style={{ fontSize:10, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', color:'var(--text-tertiary)', marginBottom:10 }}>Sparade listor</div>
+            <details style={{ borderTop:'1px solid var(--border-subtle)', paddingTop:16 }}>
+              <summary style={{ cursor:'pointer', marginBottom:10 }}>Öppna eller spara en lista</summary>
               <div style={{ display:'flex', gap:8, marginBottom:8 }}>
                 <input type="text" value={saveName} onChange={e => setSaveName(e.target.value)} placeholder="Namnge listan"
                   style={{ flex:1, padding:'7px 10px', borderRadius:8, border:'1.5px solid var(--border-medium)', background:'var(--surface-secondary)', fontSize:12, color:'var(--text-primary)', fontFamily:'var(--font-sans)', outline:'none', boxSizing:'border-box' }} />
@@ -373,16 +373,7 @@ export function GroupsWindow() {
                   Ta bort
                 </button>
               </div>
-            </div>
-            <div style={{ display:'flex', justifyContent:'flex-end' }}>
-              <button type="button" onClick={() => {
-                setNames(parseNames(namesInput))
-                setActiveStep('setup')
-              }} disabled={participantCount < 2}
-                style={{ padding:'9px 20px', borderRadius:20, border:'none', background:'var(--accent)', color:'#fff', fontSize:14, fontWeight:600, cursor:participantCount<2?'default':'pointer', opacity:participantCount<2?0.4:1, fontFamily:'var(--font-sans)' }}>
-                Nästa: Strategi →
-              </button>
-            </div>
+            </details>
           </div>
         )}
 
@@ -429,16 +420,6 @@ export function GroupsWindow() {
               </div>
               <span style={{ fontSize:13, color:'var(--text-secondary)', userSelect:'none' }}>Utse gruppledare</span>
             </div>
-            <div style={{ display:'flex', gap:10, justifyContent:'space-between' }}>
-              <button type="button" onClick={() => setActiveStep('names')}
-                style={{ padding:'8px 16px', borderRadius:20, border:'1.5px solid var(--border-medium)', background:'transparent', fontSize:13, color:'var(--text-secondary)', cursor:'pointer', fontFamily:'var(--font-sans)' }}>
-                ← Tillbaka
-              </button>
-              <button type="button" onClick={handleGenerate} disabled={!configurationReady}
-                style={{ padding:'9px 24px', borderRadius:20, border:'none', background:'var(--accent)', color:'#fff', fontSize:14, fontWeight:600, cursor:configurationReady?'pointer':'default', opacity:configurationReady?1:0.45, fontFamily:'var(--font-sans)' }}>
-                Skapa grupper
-              </button>
-            </div>
           </div>
         )}
 
@@ -481,19 +462,21 @@ export function GroupsWindow() {
               ))}
             </div>
             {statusMessage && <div style={{ fontSize:12, color:'var(--accent)', fontWeight:500, textAlign:'center' }}>{statusMessage}</div>}
-            <div style={{ display:'flex', gap:10, justifyContent:'space-between' }}>
-              <button type="button" onClick={() => setActiveStep('setup')}
-                style={{ padding:'8px 16px', borderRadius:20, border:'1.5px solid var(--border-medium)', background:'transparent', fontSize:13, color:'var(--text-secondary)', cursor:'pointer', fontFamily:'var(--font-sans)' }}>
-                ← Strategi
-              </button>
-              <button type="button" onClick={() => setActiveStep('names')}
-                style={{ padding:'8px 16px', borderRadius:20, border:'1.5px solid var(--border-medium)', background:'transparent', fontSize:13, color:'var(--text-secondary)', cursor:'pointer', fontFamily:'var(--font-sans)' }}>
-                Börja om
-              </button>
-            </div>
           </div>
         )}
       </div>
+      <footer className="groups-navigation" aria-label="Steg i gruppindelningen">
+        {activeStep === 'names' ? <button type="button" className="primary" disabled={participantCount < 2} onClick={() => {
+          setNames(parseNames(namesInput))
+          setActiveStep('setup')
+        }}>Nästa: välj gruppstorlek →</button> : activeStep === 'setup' ? <>
+          <button type="button" onClick={() => setActiveStep('names')}>← Tillbaka</button>
+          <button type="button" className="primary" onClick={handleGenerate} disabled={!configurationReady}>Skapa grupper</button>
+        </> : <>
+          <button type="button" onClick={() => setActiveStep('setup')}>← Gruppstorlek</button>
+          <button type="button" onClick={() => setActiveStep('names')}>Börja om</button>
+        </>}
+      </footer>
     </div>
   )
 }
